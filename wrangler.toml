@@ -1,0 +1,5 @@
+name = "studywise"
+compatibility_date = "2025-08-21"
+
+[site]
+bucket = "./dist"   # 👈 important, vite puts index.html in dist/public

@@ -1,0 +1,711 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyWise - Smarter Coaching. Brighter Results.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            500: '#16A34A'
+                        },
+                        mint: {
+                            100: '#DCFCE7'
+                        },
+                        charcoal: {
+                            900: '#111827'
+                        }
+                    },
+                    fontFamily: {
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                        'poppins': ['Poppins', 'sans-serif']
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delay': 'float 6s ease-in-out infinite 2s',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'slide-up': 'slideUp 0.8s ease-out forwards',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'rotate-slow': 'rotateSlow 20s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px rgba(22, 163, 74, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(22, 163, 74, 0.6); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes rotateSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .glass {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glass-white {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .gradient-mesh {
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.1) 0%, rgba(220, 252, 231, 0.3) 50%, rgba(255, 255, 255, 0.1) 100%);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #16A34A, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 25px rgba(22, 163, 74, 0.4);
+        }
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(22, 163, 74, 0.6);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+        .geometric-shape {
+            position: absolute;
+            border: 2px solid rgba(22, 163, 74, 0.2);
+        }
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="font-poppins text-charcoal-900 overflow-x-hidden">
+    
+    <!-- Background Animation -->
+    <div class="fixed inset-0 -z-10 gradient-mesh">
+        <div class="particle" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="top: 60%; left: 80%; animation-delay: 2s;"></div>
+        <div class="particle" style="top: 40%; left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="top: 80%; left: 60%; animation-delay: 6s;"></div>
+        <div class="geometric-shape w-32 h-32 rounded-full" style="top: 15%; right: 10%; animation: float-delay 10s ease-in-out infinite;"></div>
+        <div class="geometric-shape w-20 h-20" style="top: 70%; left: 15%; animation: rotate-slow 15s linear infinite;"></div>
+    </div>
+
+    <!-- @COMPONENT: Navbar -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white text-lg"></i>
+                    </div>
+                    <span class="font-montserrat font-bold text-2xl text-gradient">StudyWise</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center space-x-8">
+                    <a href="#home" class="font-medium hover:text-emerald-500 transition-colors">Home</a>
+                    <a href="#features" class="font-medium hover:text-emerald-500 transition-colors">Features</a>
+                    <a href="#pricing" class="font-medium hover:text-emerald-500 transition-colors">Pricing</a>
+                    <a href="#how-it-works" class="font-medium hover:text-emerald-500 transition-colors">How It Works</a>
+                    <a href="#faq" class="font-medium hover:text-emerald-500 transition-colors">FAQ</a>
+                    <a href="#contact" class="font-medium hover:text-emerald-500 transition-colors">Contact</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden lg:block">
+                    <button class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-montserrat font-semibold hover-glow transition-all duration-300 hover:scale-105">
+                        Get Free 3-Day Pass
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="lg:hidden text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 h-full w-80 glass-white z-50 lg:hidden">
+            <div class="p-6">
+                <div class="flex justify-end mb-8">
+                    <button id="close-menu" class="text-2xl text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="space-y-6">
+                    <a href="#home" class="block font-medium text-lg hover:text-emerald-500 transition-colors">Home</a>
+                    <a href="#features" class="block font-medium text-lg hover:text-emerald-500 transition-colors">Features</a>
+                    <a href="#pricing" class="block font-medium text-lg hover:text-emerald-500 transition-colors">Pricing</a>
+                    <a href="#how-it-works" class="block font-medium text-lg hover:text-emerald-500 transition-colors">How It Works</a>
+                    <a href="#faq" class="block font-medium text-lg hover:text-emerald-500 transition-colors">FAQ</a>
+                    <a href="#contact" class="block font-medium text-lg hover:text-emerald-500 transition-colors">Contact</a>
+                    <button class="w-full bg-emerald-500 text-white px-6 py-3 rounded-xl font-montserrat font-semibold mt-6">
+                        Get Free 3-Day Pass
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navbar -->
+
+    <!-- @COMPONENT: Hero Section -->
+    <section id="home" class="min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h1 class="font-montserrat font-bold text-5xl md:text-7xl leading-tight opacity-0 animate-fade-in">
+                            Smarter Coaching.
+                            <span class="text-gradient block">Brighter Results.</span>
+                        </h1>
+                        <p class="text-xl text-gray-600 font-medium opacity-0 animate-slide-up" style="animation-delay: 0.3s;">
+                            Pakistan's Most Affordable Smart Coaching for Class 9 & 10 — Just Rs. 2,999/month.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up" style="animation-delay: 0.6s;">
+                        <button class="bg-emerald-500 text-white px-8 py-4 rounded-xl font-montserrat font-bold text-lg hover-glow transition-all duration-300 hover:scale-105">
+                            Get Free 3-Day Pass
+                        </button>
+                        <button class="border-2 border-emerald-500 text-emerald-500 px-8 py-4 rounded-xl font-montserrat font-bold text-lg hover:bg-emerald-500 hover:text-white transition-all duration-300">
+                            Enroll Now
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="relative opacity-0 animate-fade-in" style="animation-delay: 0.9s;">
+                    <!-- Futuristic student illustration placeholder -->
+                    <!-- A modern student using laptop with digital learning elements and glowing effects around them -->
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" alt="Student learning with technology" class="w-full h-auto rounded-3xl shadow-2xl" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/20 to-transparent rounded-3xl"></div>
+                    <div class="absolute -top-6 -right-6 w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center animate-glow">
+                        <i class="fas fa-lightbulb text-white text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Features Section -->
+    <section id="features" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-montserrat font-bold text-4xl md:text-5xl mb-4 text-gradient">
+                    Why Choose StudyWise?
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Experience the future of education with our comprehensive learning platform
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature Card 1 -->
+                <div class="glass-white rounded-2xl p-8 hover:scale-105 transition-all duration-300 hover-glow group">
+                    <div class="text-center space-y-4">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mx-auto group-hover:animate-glow">
+                            <i class="fas fa-video text-white text-2xl"></i>
+                        </div>
+                        <h3 class="font-montserrat font-bold text-2xl">Daily Live + Recorded Classes</h3>
+                        <p class="text-gray-600">Interactive live sessions with expert teachers, plus access to recorded classes anytime, anywhere.</p>
+                    </div>
+                </div>
+
+                <!-- Feature Card 2 -->
+                <div class="glass-white rounded-2xl p-8 hover:scale-105 transition-all duration-300 hover-glow group" style="animation-delay: 0.2s;">
+                    <div class="text-center space-y-4">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mx-auto group-hover:animate-glow">
+                            <i class="fas fa-chart-line text-white text-2xl"></i>
+                        </div>
+                        <h3 class="font-montserrat font-bold text-2xl">Weekly Tests + Progress Reports</h3>
+                        <p class="text-gray-600">Regular assessments and detailed progress tracking to ensure continuous improvement.</p>
+                    </div>
+                </div>
+
+                <!-- Feature Card 3 -->
+                <div class="glass-white rounded-2xl p-8 hover:scale-105 transition-all duration-300 hover-glow group" style="animation-delay: 0.4s;">
+                    <div class="text-center space-y-4">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center mx-auto group-hover:animate-glow">
+                            <i class="fas fa-comments text-white text-2xl"></i>
+                        </div>
+                        <h3 class="font-montserrat font-bold text-2xl">Doubt Clearing + Parent Updates</h3>
+                        <p class="text-gray-600">24/7 doubt resolution support with regular updates to keep parents informed.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Features Section -->
+
+    <!-- @COMPONENT: Pricing Section -->
+    <section id="pricing" class="py-20 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="font-montserrat font-bold text-4xl md:text-5xl mb-4 text-gradient">
+                Affordable Excellence
+            </h2>
+            <p class="text-xl text-gray-600 mb-12">
+                Quality education shouldn't break the bank
+            </p>
+            
+            <div class="glass-white rounded-3xl p-12 hover-glow transition-all duration-300 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-mint-100/30"></div>
+                <div class="relative z-10 space-y-6">
+                    <div class="space-y-2">
+                        <p class="text-gray-500 line-through text-lg">Market Value ~ Rs. 34,000</p>
+                        <div class="text-6xl font-montserrat font-bold text-gradient">
+                            Rs. 2,999
+                            <span class="text-2xl text-gray-600">/month</span>
+                        </div>
+                        <p class="text-xl text-gray-600 font-medium">All Subjects. One Platform. One Price.</p>
+                    </div>
+                    
+                    <div class="space-y-3 max-w-md mx-auto text-left">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check text-emerald-500"></i>
+                            <span>Daily Live Classes</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check text-emerald-500"></i>
+                            <span>Recorded Video Library</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check text-emerald-500"></i>
+                            <span>Weekly Assessment Tests</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check text-emerald-500"></i>
+                            <span>24/7 Doubt Clearing</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check text-emerald-500"></i>
+                            <span>Parent Progress Reports</span>
+                        </div>
+                    </div>
+                    
+                    <button class="bg-emerald-500 text-white px-12 py-4 rounded-xl font-montserrat font-bold text-lg hover-glow transition-all duration-300 hover:scale-105 animate-glow">
+                        Start Free Today
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Pricing Section -->
+
+    <!-- @COMPONENT: How It Works Section -->
+    <section id="how-it-works" class="py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-montserrat font-bold text-4xl md:text-5xl mb-4 text-gradient">
+                    How It Works
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Get started in just 3 simple steps
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <!-- Connection Line -->
+                <div class="hidden md:block absolute top-24 left-1/6 right-1/6 h-0.5 bg-gradient-to-r from-emerald-500/30 via-emerald-500 to-emerald-500/30"></div>
+                
+                <!-- Step 1 -->
+                <div class="text-center space-y-4 relative">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto relative z-10 animate-glow">
+                        <i class="fas fa-user-plus text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-2xl">Sign up & Get Free Pass</h3>
+                    <p class="text-gray-600">Create your account and enjoy 3 days of unlimited access to all features.</p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="text-center space-y-4 relative">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto relative z-10 animate-glow" style="animation-delay: 0.5s;">
+                        <i class="fas fa-play-circle text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-2xl">Join Live & Recorded Classes</h3>
+                    <p class="text-gray-600">Attend interactive live sessions or catch up with recorded classes at your own pace.</p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="text-center space-y-4 relative">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto relative z-10 animate-glow" style="animation-delay: 1s;">
+                        <i class="fas fa-chart-bar text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-2xl">Track Progress with Reports</h3>
+                    <p class="text-gray-600">Monitor your learning journey with detailed progress reports and performance analytics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: How It Works Section -->
+
+    <!-- @COMPONENT: Testimonials Section -->
+    <section class="py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-montserrat font-bold text-4xl md:text-5xl mb-4 text-gradient">
+                    What Our Students Say
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Real stories from real students and parents
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="glass-white rounded-2xl p-6 space-y-4">
+                    <div class="flex text-emerald-500 space-x-1 text-sm">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-600">"My grades improved from C to A+ in just 3 months. The live classes are amazing and teachers are very supportive."</p>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">AK</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Ahmad Khan</p>
+                            <p class="text-sm text-gray-500">Class 9 Student</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="glass-white rounded-2xl p-6 space-y-4">
+                    <div class="flex text-emerald-500 space-x-1 text-sm">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-600">"As a parent, I love getting regular updates about my child's progress. The platform is very user-friendly."</p>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">SF</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Sarah Fatima</p>
+                            <p class="text-sm text-gray-500">Parent</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="glass-white rounded-2xl p-6 space-y-4">
+                    <div class="flex text-emerald-500 space-x-1 text-sm">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-600">"The doubt clearing sessions are incredibly helpful. I can ask questions anytime and get quick responses."</p>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">MA</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Muneeb Ali</p>
+                            <p class="text-sm text-gray-500">Class 10 Student</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Testimonials Section -->
+
+    <!-- @COMPONENT: FAQ Section -->
+    <section id="faq" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-montserrat font-bold text-4xl md:text-5xl mb-4 text-gradient">
+                    Frequently Asked Questions
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Everything you need to know about StudyWise
+                </p>
+            </div>
+            
+            <div class="space-y-4" data-mock="true">
+                <!-- FAQ Item 1 -->
+                <div class="glass-white rounded-xl overflow-hidden hover-glow transition-all duration-300">
+                    <button class="w-full p-6 text-left flex justify-between items-center font-semibold text-lg faq-toggle" data-implementation="Toggle FAQ content visibility">
+                        <span>How do live classes work?</span>
+                        <i class="fas fa-plus text-emerald-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6 pb-6 text-gray-600 hidden">
+                        <p>Our live classes are conducted via video conferencing with real-time interaction between teachers and students. You can ask questions, participate in discussions, and get immediate feedback during the session.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 2 -->
+                <div class="glass-white rounded-xl overflow-hidden hover-glow transition-all duration-300">
+                    <button class="w-full p-6 text-left flex justify-between items-center font-semibold text-lg faq-toggle">
+                        <span>What if my child misses a class?</span>
+                        <i class="fas fa-plus text-emerald-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6 pb-6 text-gray-600 hidden">
+                        <p>No worries! All live classes are automatically recorded and available in your student dashboard within 30 minutes. Your child can watch the recording anytime and catch up on missed content.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 3 -->
+                <div class="glass-white rounded-xl overflow-hidden hover-glow transition-all duration-300">
+                    <button class="w-full p-6 text-left flex justify-between items-center font-semibold text-lg faq-toggle">
+                        <span>Can parents track performance?</span>
+                        <i class="fas fa-plus text-emerald-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6 pb-6 text-gray-600 hidden">
+                        <p>Yes! Parents receive weekly progress reports via WhatsApp and email, including test scores, attendance, and areas for improvement. You can also access the parent dashboard for real-time updates.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 4 -->
+                <div class="glass-white rounded-xl overflow-hidden hover-glow transition-all duration-300">
+                    <button class="w-full p-6 text-left flex justify-between items-center font-semibold text-lg faq-toggle">
+                        <span>What's included in the Free 3-Day Pass?</span>
+                        <i class="fas fa-plus text-emerald-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6 pb-6 text-gray-600 hidden">
+                        <p>The free pass gives you complete access to live classes, recorded videos, practice tests, doubt clearing sessions, and progress tracking for 3 full days. No credit card required!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FAQ Section -->
+
+    <!-- @COMPONENT: Trust & Guarantee Strip -->
+    <section class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="space-y-3">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto hover:animate-glow">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-xl">30-Day Money Back Guarantee</h3>
+                    <p class="text-gray-600">Not satisfied? Get your full money back within 30 days.</p>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto hover:animate-glow">
+                        <i class="fas fa-certificate text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-xl">Matric Board-Aligned Syllabus</h3>
+                    <p class="text-gray-600">Content perfectly aligned with Pakistani board curricula.</p>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto hover:animate-glow">
+                        <i class="fas fa-lock text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-montserrat font-bold text-xl">Secure Learning Portal</h3>
+                    <p class="text-gray-600">Safe, private, and secure online learning environment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Trust & Guarantee Strip -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer id="contact" class="bg-charcoal-900 text-white py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Logo & Description -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <span class="font-montserrat font-bold text-2xl text-gradient">StudyWise</span>
+                    </div>
+                    <p class="text-gray-400">Empowering students across Pakistan with quality education and smart learning solutions.</p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-montserrat font-bold text-lg mb-4">Quick Links</h4>
+                    <div class="space-y-2">
+                        <a href="#home" class="block text-gray-400 hover:text-emerald-500 transition-colors">Home</a>
+                        <a href="#features" class="block text-gray-400 hover:text-emerald-500 transition-colors">Features</a>
+                        <a href="#pricing" class="block text-gray-400 hover:text-emerald-500 transition-colors">Pricing</a>
+                        <a href="#faq" class="block text-gray-400 hover:text-emerald-500 transition-colors">FAQ</a>
+                    </div>
+                </div>
+                
+                <!-- Support -->
+                <div>
+                    <h4 class="font-montserrat font-bold text-lg mb-4">Support</h4>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-400 hover:text-emerald-500 transition-colors">Help Center</a>
+                        <a href="#" class="block text-gray-400 hover:text-emerald-500 transition-colors">Contact Us</a>
+                        <a href="#" class="block text-gray-400 hover:text-emerald-500 transition-colors">Privacy Policy</a>
+                        <a href="#" class="block text-gray-400 hover:text-emerald-500 transition-colors">Terms of Service</a>
+                    </div>
+                </div>
+                
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="font-montserrat font-bold text-lg mb-4">Get in Touch</h4>
+                    <div class="space-y-3">
+                        <a href="tel:+923001234567" class="flex items-center space-x-3 text-gray-400 hover:text-emerald-500 transition-colors">
+                            <i class="fab fa-whatsapp text-emerald-500"></i>
+                            <span>+92 300 123 4567</span>
+                        </a>
+                        <a href="mailto:support@studywise.pk" class="flex items-center space-x-3 text-gray-400 hover:text-emerald-500 transition-colors">
+                            <i class="fas fa-envelope text-emerald-500"></i>
+                            <span>support@studywise.pk</span>
+                        </a>
+                        <div class="flex space-x-4 pt-2">
+                            <a href="#" class="w-10 h-10 border border-emerald-500 rounded-lg flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 border border-emerald-500 rounded-lg flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 border border-emerald-500 rounded-lg flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center">
+                <p class="text-gray-400">© 2025 StudyWise — Every Child Deserves The Best.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // Navbar scroll effect
+        (function() {
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('glass-white', 'shadow-lg');
+                } else {
+                    navbar.classList.remove('glass-white', 'shadow-lg');
+                }
+            });
+        })();
+
+        // Mobile menu functionality
+        (function() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const closeMenuBtn = document.getElementById('close-menu');
+            
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('active');
+            });
+            
+            closeMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    mobileMenu.classList.remove('active');
+                }
+            });
+        })();
+
+        // FAQ Accordion
+        (function() {
+            const faqToggles = document.querySelectorAll('.faq-toggle');
+            
+            faqToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const content = toggle.nextElementSibling;
+                    const icon = toggle.querySelector('i');
+                    
+                    // Close all other FAQs
+                    faqToggles.forEach(otherToggle => {
+                        if (otherToggle !== toggle) {
+                            const otherContent = otherToggle.nextElementSibling;
+                            const otherIcon = otherToggle.querySelector('i');
+                            otherContent.classList.add('hidden');
+                            otherIcon.classList.remove('fa-minus', 'rotate-45');
+                            otherIcon.classList.add('fa-plus');
+                        }
+                    });
+                    
+                    // Toggle current FAQ
+                    if (content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        icon.classList.remove('fa-plus');
+                        icon.classList.add('fa-minus', 'rotate-45');
+                    } else {
+                        content.classList.add('hidden');
+                        icon.classList.remove('fa-minus', 'rotate-45');
+                        icon.classList.add('fa-plus');
+                    }
+                });
+            });
+        })();
+
+        // Smooth scrolling for navigation links
+        (function() {
+            const navLinks = document.querySelectorAll('a[href^="#"]');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                    
+                    // Close mobile menu if open
+                    document.getElementById('mobile-menu').classList.remove('active');
+                });
+            });
+        })();
+
+        // Intersection Observer for animations (placeholder for React implementation)
+        // TODO: Implement scroll-triggered animations using Intersection Observer API
+        // TODO: Add state management for component visibility and animation triggers
+        // TODO: Integrate with React animation libraries like Framer Motion
+    </script>
+</body>
+</html>
