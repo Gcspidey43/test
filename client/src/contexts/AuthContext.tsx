@@ -1,48 +1,134 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useLocation } from 'wouter';
 import { supabase } from '@/lib/supabaseClient';
 import { User } from '@supabase/supabase-js';
 import { USER_ROLES } from '@/../../shared/constants';
+import SubjectSelectionModal from '@/components/student/SubjectSelectionModal';
 
 interface AuthContextType {
   user: User | null;
   profile: any | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string, role?: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string, role?: string, grade?: string) => Promise<void>;
   signOut: () => Promise<void>;
   loading: boolean;
+  showSubjectSelection: boolean;
+  setShowSubjectSelection: (show: boolean) => void;
+  newStudentId: string | null;
+  setNewStudentId: (id: string | null) => void;
+  studentGrade: string | null;
+  setStudentGrade: (grade: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Helper function to check if user is admin
-const isAdminUser = async (userId: string) => {
-  try {
-    const { data, error } = await supabase
-      .from('admins')
-      .select('id')
-      .eq('user_id', userId)
-      .single();
-    
-    return !error && data !== null;
-  } catch (error) {
-    console.error('Error checking admin status:', error);
-    return false;
+// In-memory cache for user profiles with TTL
+class ProfileCache {
+  private cache: Map<string, { data: any; timestamp: number }> = new Map();
+  private defaultTTL: number = 5 * 60 * 1000; // 5 minutes
+
+  set(key: string, data: any, ttl?: number) {
+    const expiration = ttl !== undefined ? ttl : this.defaultTTL;
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now() + expiration
+    });
   }
-};
+
+  get(key: string): any | null {
+    const item = this.cache.get(key);
+    if (!item) return null;
+
+    // Check if item has expired
+    if (Date.now() > item.timestamp) {
+      this.cache.delete(key);
+      return null;
+    }
+
+    return item.data;
+  }
+
+  clear() {
+    this.cache.clear();
+  }
+
+  delete(key: string) {
+    this.cache.delete(key);
+  }
+}
+
+const profileCache = new ProfileCache();
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useLocation();
+  const [showSubjectSelection, setShowSubjectSelection] = useState(false);
+  const [newStudentId, setNewStudentId] = useState<string | null>(null);
+  const [studentGrade, setStudentGrade] = useState<string | null>(null);
+
+  // Check if student has selected subjects
+  const checkStudentSubjects = useCallback(async () => {
+    if (!user || !profile) {
+      return;
+    }
+
+    try {
+      // For new students (those who just signed up), use the student ID from state
+      if (newStudentId) {
+        // Import adminApi to check if student has subjects
+        const { adminApi } = await import('@/lib/supabaseApi');
+        
+        // Check if student has selected subjects
+        const hasSubjects = await adminApi.checkIfStudentHasSubjects(newStudentId);
+        
+        if (hasSubjects) {
+          // Only redirect if we're not already on the dashboard
+          if (location !== '/dashboard' && location !== '/') {
+            setLocation('/dashboard');
+          }
+        } else {
+          setShowSubjectSelection(true);
+        }
+        return;
+      }
+
+      // For existing students, check their own subjects
+      const { studentApi } = await import('@/lib/supabaseApi');
+      
+      // Check if student has selected subjects
+      const hasSubjects = await studentApi.checkIfCurrentUserHasSubjects();
+      
+      if (hasSubjects) {
+        // Only redirect if we're not already on the dashboard
+        if (location !== '/dashboard' && location !== '/') {
+          setLocation('/dashboard');
+        }
+      } else {
+        // Get student ID from profile for existing students
+        const studentId = profile.profile?.id;
+        if (studentId) {
+          setNewStudentId(studentId);
+          setShowSubjectSelection(true);
+        } else {
+          // Fallback redirect if we can't get student ID
+          setLocation('/dashboard');
+        }
+      }
+    } catch (error) {
+      console.error('AuthProvider: Error checking student subjects:', error);
+      // Redirect to dashboard if there's an error
+      // Only redirect if we're not already on the dashboard
+      if (location !== '/dashboard' && location !== '/') {
+        setLocation('/dashboard');
+      }
+    }
+  }, [user, profile, setLocation, showSubjectSelection, newStudentId, location]);
 
   useEffect(() => {
-    console.log('AuthProvider: Initializing');
-    
     // Check active session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('AuthProvider: Session check complete', session?.user?.id);
       setUser(session?.user || null);
       if (session?.user) {
         fetchUserProfile(session.user.id);
@@ -54,7 +140,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      console.log('AuthProvider: Auth state changed', _event, session?.user?.id);
       setUser(session?.user || null);
       if (session?.user) {
         fetchUserProfile(session.user.id);
@@ -65,135 +150,145 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
-      console.log('AuthProvider: Cleaning up subscription');
       subscription.unsubscribe();
     };
   }, []);
 
   // Handle redirects when user state changes
   useEffect(() => {
-    console.log('AuthProvider: Checking for redirects', {
-      user: !!user,
-      profile: !!profile,
-      loading,
-      currentLocation: location
-    });
-
     // If still loading, wait
     if (loading) {
-      console.log('AuthProvider: Still loading auth state');
       return;
     }
 
     // If user is logged in but profile is not loaded yet, wait for profile
     if (user && !profile) {
-      console.log('AuthProvider: User logged in but profile not loaded yet, waiting for profile');
       return;
     }
 
     // If user is logged in and on an auth page, redirect to their role-specific dashboard
     if (user && (location === '/signin' || location === '/signup' || location === '/forgot-password')) {
-      console.log('AuthProvider: User logged in on auth page, redirecting to dashboard');
-
       // Get user role and redirect accordingly
-      const userRole = profile?.role;
-      console.log('AuthProvider: User role:', userRole);
-      console.log('AuthProvider: Available roles:', USER_ROLES);
+      const userRole = profile?.user?.role;
 
       if (userRole) {
         switch (userRole) {
           case USER_ROLES.ADMIN:
-            console.log('AuthProvider: Redirecting admin to /admin/dashboard');
             setLocation('/admin/dashboard');
             break;
           case USER_ROLES.TEACHER:
-            console.log('AuthProvider: Redirecting teacher to /teacher/dashboard');
             setLocation('/teacher/dashboard');
             break;
           case USER_ROLES.PARENT:
-            console.log('AuthProvider: Redirecting parent to /parent/dashboard');
             setLocation('/parent/dashboard');
             break;
+          case USER_ROLES.STUDENT:
+            // For students, check if they need to select subjects
+            checkStudentSubjects();
+            break;
           default:
-            console.log('AuthProvider: Redirecting student to /dashboard');
+            // Fallback redirect for any other role
             setLocation('/dashboard');
             break;
         }
       } else {
         // Fallback redirect
-        console.log('AuthProvider: No role found, redirecting to /dashboard');
-        setLocation('/dashboard');
+        // Check if this is a new student signup
+        if (newStudentId) {
+          setLocation('/dashboard');
+        } else {
+          setLocation('/dashboard');
+        }
       }
     }
-  }, [user, profile, loading, location, setLocation]);
+    
+    // Additional check: If user is a student and on dashboard but hasn't selected subjects
+    // Only check if we're not already in the process of showing the subject selection
+    if (user && profile && profile.user?.role === USER_ROLES.STUDENT && 
+        (location === '/dashboard' || location === '/') && !showSubjectSelection) {
+      checkStudentSubjects();
+    }
+  }, [user, profile, loading, location, setLocation, showSubjectSelection, newStudentId, checkStudentSubjects]);
 
   const fetchUserProfile = async (userId: string) => {
     try {
-      console.log('AuthProvider: Fetching profile for user', userId);
+      // Check cache first
+      const cacheKey = `user_profile_${userId}`;
+      const cachedProfile = profileCache.get(cacheKey);
+      if (cachedProfile) {
+        setProfile(cachedProfile);
+        return;
+      }
       
-      // Fetch user profile
-      const { data: userProfile, error: profileError } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (profileError) {
-        console.error('AuthProvider: Error fetching user profile', profileError);
+      // Fetch fresh profile data
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
         setProfile(null);
         return;
       }
 
-      console.log('AuthProvider: User profile fetched', userProfile);
+      // Fetch user profile from users table
+      const { data: profileData, error: profileError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (profileError) {
+        setProfile(null);
+        return;
+      }
 
       // Fetch role-specific profile
       let roleProfile = null;
-      try {
-        switch (userProfile.role) {
-          case 'student':
-            const { data: studentData } = await supabase
-              .from('students')
-              .select('*')
-              .eq('user_id', userId)
-              .single();
-            roleProfile = studentData;
-            break;
-          case 'teacher':
-            const { data: teacherData } = await supabase
-              .from('teachers')
-              .select('*')
-              .eq('user_id', userId)
-              .single();
-            roleProfile = teacherData;
-            break;
-          case 'parent':
-            const { data: parentData } = await supabase
-              .from('parents')
-              .select('*')
-              .eq('user_id', userId)
-              .single();
-            roleProfile = parentData;
-            break;
-          case 'admin':
-            const { data: adminData } = await supabase
-              .from('admins')
-              .select('*')
-              .eq('user_id', userId)
-              .single();
-            roleProfile = adminData;
-            break;
-        }
-      } catch (roleError) {
-        console.warn('AuthProvider: Error fetching role-specific profile', roleError);
+      switch (profileData.role) {
+        case 'student':
+          const { data: studentData } = await supabase
+            .from('students')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          roleProfile = studentData;
+          break;
+        case 'teacher':
+          const { data: teacherData } = await supabase
+            .from('teachers')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          roleProfile = teacherData;
+          break;
+        case 'parent':
+          const { data: parentData } = await supabase
+            .from('parents')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          roleProfile = parentData;
+          break;
+        case 'admin':
+          const { data: adminData } = await supabase
+            .from('admins')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          roleProfile = adminData;
+          break;
       }
 
       const fullProfile = {
-        ...userProfile,
-        roleProfile
+        user: profileData,
+        profile: roleProfile
       };
-      
-      console.log('AuthProvider: Setting full profile', fullProfile);
+
+      // Cache the profile
+      profileCache.set(cacheKey, fullProfile);
       setProfile(fullProfile);
+      
+      // If this is a new student signup, trigger subject selection
+      if (fullProfile?.user?.role === USER_ROLES.STUDENT && newStudentId) {
+        checkStudentSubjects();
+      }
     } catch (err) {
       console.error('AuthProvider: Error in fetchUserProfile', err);
       setProfile(null);
@@ -201,21 +296,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
-    console.log('AuthProvider: Signing in', email);
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       
       // The onAuthStateChange listener will handle setting the user and profile
-      console.log('AuthProvider: Sign in successful', data.user.id);
     } finally {
       setLoading(false);
     }
   };
 
-  const signUp = async (name: string, email: string, password: string, role = 'student') => {
-    console.log('AuthProvider: Signing up', email, name, role);
+  const signUp = async (name: string, email: string, password: string, role = 'student', grade?: string) => {
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -229,7 +321,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
+
+      // Clear any existing cache for this user
+      if (data.user?.id) {
+        const cacheKey = `user_profile_${data.user.id}`;
+        profileCache.delete(cacheKey);
+      }
       
       // Create user profile in users table
       if (data.user) {
@@ -244,19 +344,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (profileError) {
           console.error('AuthProvider: Error creating user profile', profileError);
-        } else {
-          console.log('AuthProvider: User profile created successfully');
         }
 
         // Create role-specific profile
         try {
           switch (role) {
             case 'student':
-              await supabase.from('students').insert({
-                user_id: data.user.id,
-                class: '',
-                status: 'pending'
-              });
+              const { data: studentData, error: studentError } = await supabase
+                .from('students')
+                .insert({
+                  user_id: data.user.id,
+                  class: '', // Will be updated when student selects subjects
+                  status: 'pending' // Changed from 'active' to 'pending' to match schema
+                })
+                
+              if (!studentError && studentData) {
+                // Set the new student ID to trigger subject selection
+                setNewStudentId(studentData.id);
+                // Store the grade for later use
+                if (grade) {
+                  setStudentGrade(grade);
+                }
+              }
               break;
             case 'teacher':
               await supabase.from('teachers').insert({
@@ -290,15 +399,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    console.log('AuthProvider: Signing out');
     setLoading(true);
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       setProfile(null);
+      setShowSubjectSelection(false);
+      setNewStudentId(null);
+      // Clear all cache on sign out
+      profileCache.clear();
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubjectSelectionComplete = () => {
+    setShowSubjectSelection(false);
+    setNewStudentId(null);
+    // Redirect to dashboard after subject selection
+    // Only redirect if we're not already on the dashboard
+    if (location !== '/dashboard' && location !== '/') {
+      setLocation('/dashboard');
+    }
+  };
+
+  const handleSubjectSelectionCancel = () => {
+    setShowSubjectSelection(false);
+    setNewStudentId(null);
+    signOut(); // Log out if user cancels subject selection
   };
 
   const value = {
@@ -307,18 +435,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signIn,
     signUp,
     signOut,
-    loading
+    loading,
+    showSubjectSelection,
+    setShowSubjectSelection,
+    newStudentId,
+    setNewStudentId,
+    studentGrade,
+    setStudentGrade
   };
 
-  console.log('AuthProvider: Providing context value', { 
-    hasUser: !!user, 
-    hasProfile: !!profile, 
-    loading,
-    userId: user?.id,
-    userProfile: profile
-  });
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {showSubjectSelection && newStudentId && (
+        <SubjectSelectionModal
+          studentId={newStudentId}
+          studentGrade={studentGrade || undefined}
+          onComplete={handleSubjectSelectionComplete}
+          onCancel={handleSubjectSelectionCancel}
+        />
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
